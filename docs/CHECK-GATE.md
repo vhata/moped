@@ -1,6 +1,6 @@
 # Check gate
 
-Use Node 22.12 or later (development uses Node 26), and `npm ci` to install the
+Use Node 22.12+, 24, or 26+ (development uses Node 26), and `npm ci` to install the
 locked development dependencies inside this repository.
 
 - `npm run check`: strict TypeScript, deterministic simulation tests, production build.

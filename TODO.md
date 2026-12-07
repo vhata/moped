@@ -10,4 +10,4 @@
 
 ## Ready
 
-The initial sandbox is in active implementation on `feat/living-world`.
+None. Deferred product directions are recorded in docs/DECISIONS.md.
