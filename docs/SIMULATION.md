@@ -53,7 +53,8 @@ lineages are ancestry, and trophic labels are current phenotypes.
 ## Ecology and interventions
 
 Three seeded maps share smooth terrain with a lowland channel, meadows, forests
-and high ground. Sea level changes the actual habitat at each location. Three
+and high ground. Sea level is an elevation threshold, not a percentage of flooded area. Changing
+it updates the habitat, locomotion and plant classification even while paused. Three
 hundred finite plant patches regrow with fertility and habitat. Grazers consume
 the patches; predators obtain energy from kills. There is no hidden energy subsidy.
 Organisms die from starvation, capture, age or an explicit meteor intervention.

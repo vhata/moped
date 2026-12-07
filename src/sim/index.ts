@@ -121,6 +121,9 @@ function applySettings(world: World, changes: Partial<Settings>): void {
 
 export function updateSettings(world: World, changes: Partial<Settings>): void {
   applySettings(world,changes);
+  // Environmental edits are visible while paused, without consuming time or randomness.
+  for (const organism of world.organisms) organism.movement = movementFor(organism.genes,terrainAt(world,organism.x,organism.y));
+  for (const food of world.foods) food.aquatic = terrainAt(world,food.x,food.y).habitat === 'water';
   world.stats = summarize(world);
 }
 

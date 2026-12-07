@@ -5,7 +5,7 @@ export type Behavior = 'wandering' | 'foraging' | 'hunting' | 'fleeing' | 'hidin
 export type Genes = Record<'legs' | 'fins' | 'wings' | 'size' | 'speed' | 'sense' | 'camouflage' | 'hue' | 'diet' | 'caution' | 'fertility', number>;
 export type GeneKey = keyof Genes;
 export interface Settings {
-  /** 0..1, fraction of terrain under water. */
+  /** Normalized elevation threshold, clamped to 0.15..0.82; not flooded area. */
   seaLevel: number;
   /** 0.2..2, food regrowth multiplier. */
   fertility: number;

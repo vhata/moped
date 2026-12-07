@@ -110,6 +110,19 @@ describe('deterministic ecology', () => {
     intervene(world,'seed',400,400);
     expect(world.organisms).toHaveLength(8); expect(world.organisms.every(o=>o.parentId===null)).toBe(true);
   });
+  it('updates paused organisms and plant habitats when the water level changes', () => {
+    const world=createWorld({population:1,settings:{seaLevel:0.15}});
+    const organism=world.organisms[0]; organism.genes={...genes};
+    organism.x=800; organism.y=500; organism.movement='walking';
+    world.foods=[{id:1,x:800,y:500,energy:10,maxEnergy:28,aquatic:false}];
+    const before={time:world.time,tick:world.tick,rng:world.rng};
+    updateSettings(world,{seaLevel:0.82});
+    expect(terrainAt(world,800,500).habitat).toBe('water');
+    expect(organism.movement).toBe('swimming');
+    expect(world.foods[0].aquatic).toBe(true);
+    expect(world.stats.swimming).toBe(1); expect(world.stats.walking).toBe(0);
+    expect({time:world.time,tick:world.tick,rng:world.rng}).toEqual(before);
+  });
   it('clamps controls, rejects invalid time, and bounds intervention resources', () => {
     const world=createWorld({population:220});
     updateSettings(world,{seaLevel:99,mutation:-1,fertility:Number.NaN,predation:99});
