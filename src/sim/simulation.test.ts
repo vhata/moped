@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createWorld, detectionRange, FIXED_STEP, GENE_KEYS, inheritGenes, intervene, MAX_EVENTS, MAX_HISTORY, MAX_POPULATION, metabolicCost, movementFor, movementSpeed, stepWorld, summarize, terrainAt, updateSettings } from './index';
+import { createWorld, detectionRange, foodSensingRange, predatorSensingRange, sensingRange, isPredatorGenes, FIXED_STEP, GENE_KEYS, inheritGenes, intervene, MAX_EVENTS, MAX_HISTORY, MAX_POPULATION, metabolicCost, movementFor, movementSpeed, stepWorld, summarize, terrainAt, updateSettings } from './index';
 import type { Genes, Terrain } from './types';
 
 const genes: Genes = { legs:0.5,fins:0.5,wings:0.2,size:0.4,speed:0.5,sense:0.5,camouflage:0.5,hue:0.3,diet:0.1,caution:0.6,fertility:0.5 };
@@ -39,6 +39,17 @@ describe('heritable variation and meaningful phenotype', () => {
     expect(metabolicCost(flyer,meadow)).toBeGreaterThan(metabolicCost(genes,meadow));
     expect(metabolicCost({...genes,speed:1},meadow)).toBeGreaterThan(metabolicCost({...genes,speed:0},meadow));
     expect(metabolicCost({...genes,fins:1},meadow)).toBeGreaterThan(metabolicCost({...genes,fins:0},meadow));
+  });
+  it('exposes diet-specific maximum sensing ranges while keeping concealment separate', () => {
+    const grazer={...genes,sense:0.5,diet:0.579};
+    const hunter={...grazer,diet:0.58};
+    expect(isPredatorGenes(grazer)).toBe(false); expect(isPredatorGenes(hunter)).toBe(true);
+    expect(foodSensingRange(grazer)).toBe(175);
+    expect(predatorSensingRange(hunter)).toBe(144.5);
+    expect(sensingRange(grazer)).toBe(foodSensingRange(grazer));
+    expect(sensingRange(hunter)).toBe(predatorSensingRange(hunter));
+    expect(detectionRange(hunter,{...grazer,camouflage:0},forest)).toBe(sensingRange(hunter));
+    expect(detectionRange(hunter,{...grazer,camouflage:1,hue:forest.hue},forest)).toBeLessThan(sensingRange(hunter));
   });
   it('makes matching camouflage and cover reduce detection while tissue costs energy', () => {
     const hidden={...genes,camouflage:1,hue:forest.hue};

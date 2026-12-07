@@ -2,7 +2,7 @@ export * from './types';
 export * from './genetics';
 export * from './terrain';
 
-import { clamp, concealment, detectionRange, GENE_KEYS, hashSeed, inheritGenes, meanGenes, metabolicCost, movementFor, movementSpeed, random } from './genetics';
+import { clamp, concealment, detectionRange, foodSensingRange, GENE_KEYS, hashSeed, inheritGenes, isPredatorGenes, meanGenes, metabolicCost, movementFor, movementSpeed, random } from './genetics';
 import { PRESETS, terrainAt } from './terrain';
 import type { Genes, Intervention, Organism, Settings, Snapshot, Statistics, World, WorldEvent, WorldOptions } from './types';
 
@@ -13,7 +13,7 @@ export const MAX_EVENTS = 60;
 const FOOD_COUNT = 300;
 const names = ['Moss', 'Clover', 'Fern', 'Ripple', 'Willow', 'Thistle', 'Reed', 'Lichen', 'Dew', 'Pebble', 'Bramble', 'Kelp'];
 const squaredDistance = (a: {x:number;y:number}, b: {x:number;y:number}) => (a.x-b.x)**2 + (a.y-b.y)**2;
-const isPredator = (o: Organism) => o.genes.diet >= 0.58;
+const isPredator = (o: Organism) => isPredatorGenes(o.genes);
 
 export function summarize(world: World): Statistics {
   const mean = meanGenes(world.organisms.map(o => o.genes));
@@ -131,7 +131,7 @@ export function updateSettings(world: World, changes: Partial<Settings>): void {
 function chooseBehavior(world: World, organism: Organism): void {
   const terrain = terrainAt(world, organism.x, organism.y);
   const hunter = isPredator(organism);
-  const sight = 95 + organism.genes.sense*160;
+  const sight = foodSensingRange(organism.genes);
   let danger: Organism | undefined;
   let nearestDanger = (sight*(0.4+organism.genes.caution*0.6))**2;
   if (!hunter) for (const other of world.organisms) {

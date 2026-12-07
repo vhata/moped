@@ -36,7 +36,12 @@ Wings have maintenance and flight costs. Forest canopy reduces air speed. Aerial
 feeding on rooted land plants loses efficiency to landing effort; aquatic harvest
 rewards fins. Legs and fins cost energy even outside their favored habitat. Speed
 has a quadratic exertion cost. Sensing expands food and predator search range and
-costs energy. Caution triggers escape earlier, trading feeding time for safety.
+costs energy. The shared `sensingRange(genes)` helper returns the current diet's
+maximum radius: `95 + sense × 160` for food search and `72 + sense × 145` for
+predator sight. Ecology and the inspector share `foodSensingRange`,
+`predatorSensingRange` and `isPredatorGenes`; a visible maximum-radius overlay
+does not imply predators can detect every camouflaged or hiding creature inside it.
+Caution triggers escape earlier, trading feeding time for safety.
 
 A grazer seeks nearby edible plants and flees predators; a well-camouflaged grazer
 can hide in forest cover instead. Pigment matching, camouflage and cover reduce

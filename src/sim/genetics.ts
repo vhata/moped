@@ -59,6 +59,14 @@ export function concealment(genes: Genes, terrain: Terrain): number {
   const match = 1 - Math.min(delta, 1 - delta) * 2;
   return clamp(genes.camouflage * (0.25 + match * 0.55 + terrain.cover * 0.2));
 }
+/** Current trophic phenotype; the same threshold is used by ecology and inspection. */
+export const isPredatorGenes = (genes: Genes): boolean => genes.diet >= 0.58;
+/** Maximum distance at which a grazer searches for plant food. */
+export const foodSensingRange = (genes: Genes): number => 95 + genes.sense * 160;
+/** Maximum predator sight before prey-specific camouflage and hiding reduce it. */
+export const predatorSensingRange = (genes: Genes): number => 72 + genes.sense * 145;
+/** Inspector radius for the current diet; threat/camouflage reductions are separate. */
+export const sensingRange = (genes: Genes): number => isPredatorGenes(genes) ? predatorSensingRange(genes) : foodSensingRange(genes);
 export function detectionRange(predator: Genes, prey: Genes, terrain: Terrain): number {
-  return (72 + predator.sense * 145) * (1 - concealment(prey, terrain) * 0.7);
+  return predatorSensingRange(predator) * (1 - concealment(prey, terrain) * 0.7);
 }
