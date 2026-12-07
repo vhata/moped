@@ -73,3 +73,17 @@ When you learn something that cost you more than a few minutes to work out — a
 workaround, a platform quirk, an assumption that turned out wrong — write it into
 this file before you finish, under the heading it belongs to. The next session
 starts where you stopped, not where you started.
+
+### Browser development
+
+- Vite 8 prevents two CLI dev servers for the same checkout even on different
+  ports. The Playwright dev server uses `--bypass-lock` on its dedicated strict
+  port 5174 so checks can run while the player's server stays on 5173. Keep
+  `reuseExistingServer: false`; do not silently test a different running checkout.
+- If the locked Playwright browser is absent but Chrome is already installed,
+  `MOPED_BROWSER_CHANNEL=chrome npm run check:all` uses a temporary Chrome profile.
+  See `docs/BROWSER-CHECKS.md` for setup and evidence limits.
+- Exact replay means the same simulation and JavaScript runtime version. Node 26
+  and Chrome 158 were observed to differ in trigonometric rounding; initially tiny
+  heading differences eventually change ecological trajectories. Test deterministic
+  batching within a runtime; do not compare long Node/Chrome worlds byte-for-byte.

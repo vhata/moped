@@ -69,7 +69,9 @@ and is removed from production builds. Browser tests interact through real contr
 
 ## Invariants and checks
 
-- Identical seeds and ordered actions reproduce identical states across frame batches.
+- Within the same JavaScript runtime and simulation version, identical seeds and
+  ordered actions reproduce identical states across frame batches. Cross-runtime
+  trigonometric rounding can eventually produce different ecological outcomes.
 - Rendering and inspection never consume simulation randomness.
 - Every birth inherits genes; mutation is bounded and independent of environmental goals.
 - Ecological adaptations carry maintenance, mobility, feeding or opportunity costs.

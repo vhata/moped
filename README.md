@@ -39,7 +39,9 @@ field guide. Dialogs pause time while open. Hidden browser tabs do not catch up.
 At narrow widths, **Inspect** opens the creature and population panel.
 
 A saved snapshot stays in this browser's local storage. Saving again replaces the
-previous snapshot. Clearing browser data removes it. Starting a new world replaces
+previous snapshot. Replaying the same future requires the same simulation and browser
+runtime version; floating-point differences between runtimes can change later outcomes.
+Clearing browser data removes it. Starting a new world replaces
 the current unsaved world but leaves the saved snapshot available.
 
 ## What “evolution” means here
@@ -71,5 +73,5 @@ npm run preview     # locally serve the production build
 
 If Playwright's browser is missing, run `npx playwright install chromium`.
 [Architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md),
-[checks](docs/CHECK-GATE.md), and [the human play protocol](docs/FEEDBACK-LOG.md)
+[checks](docs/CHECK-GATE.md), [validation evidence](docs/VALIDATION.md), and [the human play protocol](docs/FEEDBACK-LOG.md)
 explain the project. MIT licensed; see [LICENSE](LICENSE).

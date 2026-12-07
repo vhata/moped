@@ -81,7 +81,10 @@ camouflage or any other trait is not guaranteed to spread in every seed.
 `createWorld({ seed, preset, population, settings })` creates a plain JSON state.
 `stepWorld(world, seconds)` advances it in fixed 0.1-second steps, retaining partial
 seconds in `accumulator`. Identical seeds, settings and ordered interventions
-produce identical states independent of frame batching. The PRNG state is stored
+produce identical states independent of frame batching within the same JavaScript
+runtime and simulation version. Different runtimes can round trigonometric functions
+differently; tiny heading differences can eventually change encounters and descendants.
+Cross-browser or cross-version trajectory identity is not guaranteed. The PRNG state is stored
 in the world so exact JSON restoration also restores its future.
 
 `terrainAt`, `summarize`, phenotype helpers and rendering are read-only and do not
