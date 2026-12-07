@@ -52,11 +52,12 @@ function founderGenes(world: World, hunter: boolean, niche: number): Genes {
 function makeOrganism(world: World, genes: Genes, x: number, y: number, parent?: Organism): Organism {
   const id = world.nextId++;
   const lineage = parent?.lineage ?? id;
+  x = clamp(x, 10, world.width - 10); y = clamp(y, 10, world.height - 10);
   const terrain = terrainAt(world,x,y);
   return {
     id, name: `${names[(lineage - 1) % names.length]} ${String(id).padStart(3,'0')}`, lineage,
     parentId: parent?.id ?? null, generation: parent ? parent.generation + 1 : 0, genes,
-    x: clamp(x, 10, world.width - 10), y: clamp(y, 10, world.height - 10), heading: random(world) * Math.PI * 2,
+    x, y, heading: random(world) * Math.PI * 2,
     age: 0, energy: parent ? 42 : 66 + random(world) * 30,
     maxEnergy: 138 + genes.size * 30, radius: 5 + genes.size * 8,
     movement: movementFor(genes,terrain), behavior: 'wandering',

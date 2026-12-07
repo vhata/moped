@@ -89,6 +89,8 @@ retains 360 samples at five-second intervals. Statistics refresh once per second
 interventions refresh immediately. Founder mean genes remain available when older
 history is discarded. The cap is a browser performance bound, not a fitness rule.
 The first actor rotates each step to avoid permanently favoring low organism IDs.
+New positions and initial steering targets are clamped together inside the map,
+including offspring born at an edge and organisms introduced near a corner.
 
 `version: 1` identifies the persisted shape. Incompatible state or behavior changes
 that make old snapshots invalid require a version bump and explicit load handling.

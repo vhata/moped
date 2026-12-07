@@ -80,6 +80,32 @@ describe('deterministic ecology', () => {
     expect(parent.energy+child.energy).toBeLessThan(140);
     expect(child.energy).toBe(42);
   });
+  it('keeps introduced organisms and their initial steering targets inside the world', () => {
+    const world=createWorld({population:0});
+    intervene(world,'seed',0,0);
+    intervene(world,'seed',world.width,world.height);
+    for(const o of world.organisms) {
+      expect(o.targetX).toBe(o.x); expect(o.targetY).toBe(o.y);
+      expect(o.targetX).toBeGreaterThanOrEqual(0); expect(o.targetX).toBeLessThanOrEqual(world.width);
+      expect(o.targetY).toBeGreaterThanOrEqual(0); expect(o.targetY).toBeLessThanOrEqual(world.height);
+      expect(o.movement).toBe(movementFor(o.genes,terrainAt(world,o.x,o.y)));
+    }
+  });
+  it('keeps naturally born children and their steering targets inside world edges', () => {
+    for(let seed=0;seed<12;seed++) {
+      const world=createWorld({seed,population:1,settings:{mutation:0}}); world.foods=[];
+      const parent=world.organisms[0]; parent.genes={...genes}; parent.age=30; parent.energy=140; parent.lastBirth=-30;
+      parent.x=seed%2 ? 10 : world.width-10; parent.y=seed%2 ? 10 : world.height-10;
+      parent.targetX=parent.x; parent.targetY=parent.y; parent.decisionAt=100;
+      stepWorld(world,0.1);
+      const child=world.organisms.find(o=>o.parentId===parent.id)!;
+      expect(child).toBeDefined();
+      expect(child.targetX).toBe(child.x); expect(child.targetY).toBe(child.y);
+      expect(child.x).toBeGreaterThanOrEqual(0); expect(child.x).toBeLessThanOrEqual(world.width);
+      expect(child.y).toBeGreaterThanOrEqual(0); expect(child.y).toBeLessThanOrEqual(world.height);
+      expect(child.movement).toBe(movementFor(child.genes,terrainAt(world,child.x,child.y)));
+    }
+  });
   it('finite food is consumed and slowly regrows, without free energy', () => {
     const world=createWorld({population:1}); const organism=world.organisms[0];
     organism.genes={...genes}; organism.energy=40; organism.decisionAt=100; organism.targetX=organism.x; organism.targetY=organism.y;
