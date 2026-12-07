@@ -214,6 +214,7 @@ function restoreWorld() {
   } catch { toast('The saved world could not be read. Your current world is still here.'); }
 }
 function updateUI() {
+  if (selectedId === null && !deadSpecimen && world.organisms.length > 0) selectedId = firstSpecimen(world);
   const stats = world.stats;
   $('#population-value').textContent = world.organisms.length.toLocaleString(); $('#generation-value').textContent = String(world.maxGeneration);
   $('#lineages-value').textContent = String(new Set(world.organisms.map(o => o.lineage)).size); $('#day-label').textContent = `Day ${day(world.time)}`;
