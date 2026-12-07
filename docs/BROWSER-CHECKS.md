@@ -4,6 +4,11 @@
 production builds. The gate starts its own servers on 127.0.0.1 ports 5174 and 5175
 and refuses to reuse existing servers, so a different checkout cannot accidentally
 satisfy the normal gate. Stop another process using those ports before running it.
+The test development server uses Vite's `--bypass-lock` to allow the same checkout
+to remain open on the player's separate port (normally 5173). This bypasses only
+Vite's duplicate-project process guard: `--strictPort` and Playwright's prohibition
+on server reuse still enforce an isolated test server on 5174. Build and preview
+are different Vite commands and do not conflict with an existing development server.
 
 Use `npx playwright install chromium` once if Playwright's expected browser is
 missing. To test an already installed Google Chrome instead:

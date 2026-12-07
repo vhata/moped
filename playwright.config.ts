@@ -24,7 +24,8 @@ export default defineConfig({
   ],
   webServer: [
     ...(process.env.MOPED_TEST_ORIGIN ? [] : [{
-      command: 'npm run dev -- --port 5174',
+      // Vite 8 otherwise rejects a second dev process while a player has this checkout open.
+      command: 'npm run dev -- --port 5174 --strictPort --bypass-lock',
       url: devOrigin,
       reuseExistingServer: false,
       timeout: 30_000,
