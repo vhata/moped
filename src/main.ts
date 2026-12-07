@@ -1,5 +1,5 @@
 import './style.css';
-import { createWorld, stepWorld, terrainAt, intervene, updateSettings, PRESETS, GENE_KEYS, type World, type Preset, type GeneKey, type Intervention, type Settings, type Organism } from './sim';
+import { createWorld, stepWorld, terrainAt, intervene, updateSettings, isPredatorGenes, PRESETS, GENE_KEYS, type World, type Preset, type GeneKey, type Intervention, type Settings, type Organism } from './sim';
 import { WorldRenderer, drawSpecimen, habitatName } from './renderer';
 import { icon } from './icons';
 import { saveSnapshot, loadSnapshot, hasSnapshot, type Goal } from './storage';
@@ -18,13 +18,18 @@ const visibleGenes: GeneKey[] = ['legs', 'fins', 'wings', 'camouflage', 'speed',
 const goals: Record<Goal, { title: string; description: string; progress: (w: World) => number; detail: (w: World) => string }> = {
   generations: { title: 'A lineage that lasts', description: 'See a lineage reach generation 10. Each generation is an actual parent-to-offspring step.', progress: w => w.maxGeneration / 10, detail: w => `Generation ${w.maxGeneration} of 10` },
   swimmers: { title: 'Life takes to water', description: 'See at least half the population swimming, with 20 or more creatures alive.', progress: w => Math.min(w.stats.population / 20, w.stats.swimming / Math.max(1, w.stats.population) / .5), detail: w => `${w.stats.swimming} swimming · ${w.stats.population} alive` },
-  flight: { title: 'A sky full of wings', description: 'See a quarter of the population flying, with 20 or more creatures alive.', progress: w => Math.min(w.stats.population / 20, w.stats.flying / Math.max(1, w.stats.population) / .25), detail: w => `${w.stats.flying} flying · ${w.stats.population} alive` },
+  flight: { title: 'A sky full of wings', description: 'After three generations, see at least half the population flying, with 20 or more creatures alive.', progress: w => Math.min(w.maxGeneration / 3, w.stats.population / 20, w.stats.flying / Math.max(1, w.stats.population) / .5), detail: w => `${w.stats.flying} flying · ${w.stats.population} alive · G${w.maxGeneration}` },
   camouflage: { title: 'The art of disappearing', description: 'Watch average camouflage reach 65%. Changing the environment may favor different survivors.', progress: w => w.stats.population > 0 ? w.stats.meanGenes.camouflage / .65 : 0, detail: w => `${percent(w.stats.meanGenes.camouflage)}% average · target 65%` },
   observe: { title: 'Let life surprise you', description: 'There is no destination. Follow a creature, watch its descendants, and see what persists.', progress: () => 0, detail: w => `${w.births.toLocaleString()} births so far` },
 };
 
 let world = createWorld({ seed: 'first-light', preset: 'shore' });
-let selectedId: number | null = world.organisms.find(o => o.genes.diet < .58 && o.genes.legs > .6)?.id ?? world.organisms[0]?.id ?? null;
+function firstSpecimen(w: World): number | null {
+  const candidates = w.organisms.filter(o => !isPredatorGenes(o.genes) && o.genes.legs > .6);
+  candidates.sort((a, b) => Math.hypot(a.x - w.width / 2, a.y - w.height / 2) - Math.hypot(b.x - w.width / 2, b.y - w.height / 2));
+  return candidates[0]?.id ?? w.organisms[0]?.id ?? null;
+}
+let selectedId: number | null = firstSpecimen(world);
 let hoverId: number | null = null;
 let follow = false;
 let paused = false;
@@ -79,7 +84,8 @@ $('#app').innerHTML = `
         ${slider('predation', 'Predation pressure', 0, 200, 5, 'How lethal predator encounters are.')}
         ${slider('mutation', 'Mutation rate', 0, 30, 1, 'Chance each gene mutates in a new offspring.')}
         <label class="toggle-row">Movement trails <input id="trails-toggle" type="checkbox" checked /></label>
-        <label class="toggle-row">Selected creature’s sensing range <input id="senses-toggle" type="checkbox" /></label>
+        <label class="toggle-row">Show sensing radius <input id="senses-toggle" aria-describedby="sensing-help" type="checkbox" /></label>
+        <p class="slider-help" id="sensing-help">Grazers: food search radius. Predators: maximum prey detection before camouflage and hiding.</p>
         <p class="panel-footnote">These change selection pressures, never the genes of living creatures. No adaptation is guaranteed.</p>
       </section>
       <div class="world-hint" id="world-hint" role="status"></div>
@@ -93,6 +99,7 @@ $('#app').innerHTML = `
     <aside class="sidebar" id="sidebar" aria-label="Ecosystem inspector">
       <div class="sidebar-tabs" role="tablist" aria-label="Inspector view"><button class="sidebar-tab active" id="organism-tab" role="tab" aria-selected="true" aria-controls="organism-panel">${icon('dna', 15)} Organism</button><button class="sidebar-tab" id="population-tab" role="tab" aria-selected="false" aria-controls="population-panel">${icon('chart', 15)} Population</button></div>
       <div id="organism-panel" role="tabpanel" aria-labelledby="organism-tab">
+        <div class="empty-inspector" id="empty-inspector" hidden>${icon('dna', 30)}<h2>No living specimen</h2><p>This saved world is quiet. Introduce new founders, or start a new world, to inspect a living organism.</p></div>
         <div class="inspector" id="inspector-content"><div class="section-top"><span class="section-label">Under the lens</span><span class="status-badge" id="organism-kind">Grazer</span></div><h2 class="organism-name" id="organism-name">A new beginning</h2><p class="organism-subtitle" id="organism-subtitle">Founder · generation 0</p><div class="specimen-stage"><span class="specimen-id" id="specimen-id">SPECIMEN 001</span><canvas class="specimen-canvas" id="specimen-canvas" aria-label="Enlarged view of selected organism"></canvas><span class="specimen-scale">PHENOTYPE</span></div>
           <div class="organism-quickstats"><div class="quickstat"><strong id="organism-age">0</strong><span>Days alive</span></div><div class="quickstat"><strong id="organism-children">0</strong><span>Offspring</span></div><div class="quickstat"><strong id="organism-generation">0</strong><span>Generation</span></div></div>
           <div class="energy-label"><span>Energy reserves</span><span id="energy-value">100%</span></div><div class="energy-meter" role="meter" aria-label="Energy reserves" aria-valuemin="0" aria-valuemax="100" id="energy-meter"><div class="energy-fill" id="energy-fill"></div></div>
@@ -100,7 +107,7 @@ $('#app').innerHTML = `
           <label class="sr-only" for="creature-select">Select organism</label><select id="creature-select" class="select-input" style="margin-top:9px;font-size:10px;padding:7px" aria-label="Select organism"></select>
           <p class="ancestry-line" id="ancestry-line"></p>
         </div>
-        <section class="gene-section"><div class="gene-header"><span class="section-label">Inherited traits</span><span>0 — 100</span></div>${visibleGenes.map(key => `<div class="gene-row" title="${geneNames[key]}: genetic investment, not a level or earned upgrade"><span>${geneNames[key]}</span><div class="gene-track"><div class="gene-fill" id="gene-${key}" style="background:${geneColors[key] ?? '#c6dfa0'}"></div><i class="gene-baseline" id="baseline-${key}" title="Founding population average"></i></div><span class="gene-value" id="value-${key}">0</span></div>`).join('')}<p class="gene-footnote">Ticks mark the founding population’s average.<br>More investment brings benefits and costs.</p><button class="button small ghost" id="all-genes" style="padding-left:0;margin-top:6px">${icon('dna', 12)} View full genome</button></section>
+        <section class="gene-section" id="organism-genes"><div class="gene-header"><span class="section-label">Inherited traits</span><span>0 — 100</span></div>${visibleGenes.map(key => `<div class="gene-row" title="${geneNames[key]}: genetic investment, not a level or earned upgrade"><span>${geneNames[key]}</span><div class="gene-track"><div class="gene-fill" id="gene-${key}" style="background:${geneColors[key] ?? '#c6dfa0'}"></div><i class="gene-baseline" id="baseline-${key}" title="Founding population average"></i></div><span class="gene-value" id="value-${key}">0</span></div>`).join('')}<p class="gene-footnote">Ticks mark the founding population’s average.<br>More investment brings benefits and costs.</p><button class="button small ghost" id="all-genes" style="padding-left:0;margin-top:6px">${icon('dna', 12)} View full genome</button></section>
       </div>
       <div id="population-panel" role="tabpanel" aria-labelledby="population-tab" hidden><section class="trend-section"><span class="section-label">The bigger picture</span><h2>Life, finding a way.</h2><p class="body-copy">Every line is a population. Every change has a story.</p><div class="chart-wrap"><canvas id="population-chart" aria-label="Population history: grazers and predators"></canvas></div><div class="chart-key"><span><i class="legend-dot grazer"></i> Grazers</span><span><i class="legend-dot predator"></i> Predators</span><span id="chart-duration">Since day 1</span></div><div class="metric-grid"><div class="metric"><strong id="births-value">0</strong><span>Births</span></div><div class="metric"><strong id="deaths-value">0</strong><span>Deaths</span></div><div class="metric"><strong id="diversity-value">0</strong><span>Gene diversity</span></div><div class="metric"><strong id="predations-value">0</strong><span>Successful hunts</span></div></div><span class="section-label">Moving through the world</span><div class="movement-strip"><span>${icon('walk', 14)}<b id="walking-value">0</b></span><span>${icon('water', 14)}<b id="swimming-value">0</b></span><span>${icon('wing', 14)}<b id="flying-value">0</b></span></div><span class="section-label">Change since founders</span>${(['legs', 'fins', 'wings', 'camouflage'] as GeneKey[]).map(key => `<div class="adaptation-row"><span>${geneNames[key]}</span><b id="trend-${key}">—</b></div>`).join('')}<p class="gene-footnote">Population means, in percentage points. Selection, drift, mutation and introduced founders can all move these values.</p><div class="goal-card" id="goal-card"><h3 id="goal-title"></h3><p id="goal-description"></p><div class="goal-progress"><span id="goal-fill"></span></div><small id="goal-detail"></small></div></section></div>
       <section class="feed-section"><div class="section-top"><span class="section-label">Field notes</span><span class="status-badge">LIVE</span></div><div class="event-list" id="event-list"></div></section>
@@ -120,7 +127,7 @@ function slider(key: keyof Settings, title: string, min: number, max: number, st
 const canvas = $<HTMLCanvasElement>('#world-canvas');
 const renderer = new WorldRenderer(canvas);
 renderer.resize(world);
-renderer.home(world);
+renderer.fill(world);
 const specimenCanvas = $<HTMLCanvasElement>('#specimen-canvas');
 const chartCanvas = $<HTMLCanvasElement>('#population-chart');
 const newDialog = $<HTMLDialogElement>('#new-dialog');
@@ -138,6 +145,7 @@ function setPaused(value: boolean) {
   $<HTMLButtonElement>('#step').disabled = !paused;
   $('#live-status').textContent = paused ? 'A moment of stillness' : 'Life is unfolding';
   $('#live-dot').classList.toggle('paused', paused);
+  updateUI();
 }
 function setSpeed(value: number) {
   speed = value;
@@ -166,7 +174,7 @@ function setEnvironment(open: boolean) {
   $('#environment-panel').hidden = !open; $('#environment-toggle').classList.toggle('active', open); $('#environment-toggle').setAttribute('aria-expanded', String(open));
 }
 function syncSettings() {
-  for (const key of Object.keys(world.settings) as (keyof Settings)[]) {
+  for (const key of ['seaLevel', 'fertility', 'predation', 'mutation'] as (keyof Settings)[]) {
     $<HTMLInputElement>(`#setting-${key}`).value = String(Math.round(world.settings[key] * 100));
     $(`#output-${key}`).textContent = key === 'mutation' || key === 'seaLevel' ? `${Math.round(world.settings[key] * 100)}%` : `${world.settings[key].toFixed(2)}×`;
   }
@@ -188,8 +196,8 @@ function startWorld() {
   const seed = $<HTMLInputElement>('#world-seed').value.trim() || `wild-${Math.floor(Math.random() * 100000)}`;
   world = createWorld({ seed, preset: presetChoice }); goal = $<HTMLSelectElement>('#world-goal').value as Goal;
   goalCompleted = false; interventionCount = 0;
-  selectedId = world.organisms[0]?.id ?? null; deadSpecimen = undefined; follow = false; setFollow(false); setTool('inspect');
-  renderer.resize(world); renderer.home(world); setSpeed(1); setPaused(false); syncWorld(); updateUI(); newDialog.close();
+  selectedId = firstSpecimen(world); deadSpecimen = undefined; follow = false; setFollow(false); setTool('inspect');
+  renderer.resize(world); renderer.fill(world); setSpeed(1); setPaused(false); syncWorld(); updateUI(); newDialog.close();
   toast('A new world begins. Every survivor has a chance to leave a lineage.');
 }
 function saveWorld() {
@@ -201,8 +209,8 @@ function restoreWorld() {
     const snapshot = loadSnapshot();
     if (!snapshot) { toast('There is no saved world in this browser yet.'); return; }
     world = snapshot.world; goal = snapshot.goal; goalCompleted = snapshot.goalCompleted;
-    selectedId = world.organisms[0]?.id ?? null; deadSpecimen = undefined; setFollow(false); setTool('inspect');
-    setPaused(true); renderer.home(world); syncWorld(); updateUI(); toast('Saved world restored and paused. Resume whenever you’re ready.');
+    selectedId = firstSpecimen(world); deadSpecimen = undefined; setFollow(false); setTool('inspect');
+    setPaused(true); renderer.fill(world); syncWorld(); updateUI(); toast('Saved world restored and paused. Resume whenever you’re ready.');
   } catch { toast('The saved world could not be read. Your current world is still here.'); }
 }
 function updateUI() {
@@ -213,10 +221,23 @@ function updateUI() {
   const organism = world.organisms.find(o => o.id === selectedId);
   if (organism) deadSpecimen = { ...organism, genes: { ...organism.genes } };
   const specimen = organism ?? deadSpecimen;
+  $('#empty-inspector').hidden = Boolean(specimen);
+  $('#inspector-content').hidden = !specimen;
+  $('#organism-genes').hidden = !specimen;
+  $<HTMLButtonElement>('#next-creature').disabled = world.organisms.length === 0;
+  $<HTMLSelectElement>('#creature-select').disabled = world.organisms.length === 0;
+  $<HTMLButtonElement>('#follow').disabled = !organism;
+  $<HTMLButtonElement>('#all-genes').disabled = !specimen;
+  if (!specimen) {
+    $('#organism-name').textContent = 'No living specimen';
+    $('#organism-subtitle').textContent = '';
+    $('#ancestry-line').textContent = '';
+    if (follow) setFollow(false);
+  }
   if (specimen) {
     $('#organism-name').textContent = specimen.name;
-    $('#organism-kind').textContent = !organism ? 'Life ended' : specimen.genes.diet >= .58 ? 'Predator' : 'Grazer';
-    $('#organism-kind').style.color = !organism ? '#dcaa93' : specimen.genes.diet >= .58 ? '#e1ac91' : '#b6cc9f';
+    $('#organism-kind').textContent = !organism ? 'Life ended' : isPredatorGenes(specimen.genes) ? 'Predator' : 'Grazer';
+    $('#organism-kind').style.color = !organism ? '#dcaa93' : isPredatorGenes(specimen.genes) ? '#e1ac91' : '#b6cc9f';
     $('#organism-subtitle').textContent = `${specimen.parentId === null ? 'Founder' : `Child of #${specimen.parentId}`} · lineage #${specimen.lineage}`;
     $('#specimen-id').textContent = `SPECIMEN ${String(specimen.id).padStart(3, '0')}`;
     $('#organism-age').textContent = (specimen.age / 10).toFixed(1); $('#organism-children').textContent = String(specimen.children); $('#organism-generation').textContent = String(specimen.generation);

@@ -22,7 +22,7 @@ export function decodeSnapshot(raw: string): SavedWorld {
   if (w.version !== 1 || !string(w.seed, 64) || !oneOf(w.preset, ['shore', 'wetland', 'canopy']) || w.width !== 1600 || w.height !== 1000) throw new Error('Unsupported landscape.');
   if (!['time', 'accumulator'].every(key => number(w[key])) || !['tick', 'nextId', 'births', 'deaths', 'predations', 'maxGeneration', 'nextEventId'].every(key => integer(w[key])) || !integer(w.rng, 0, 0xffffffff)) throw new Error('Invalid world clock.');
   if (!number(w.accumulator, 0, .1) || Math.abs(Number(w.time) - Number(w.tick) * .1) > .00001) throw new Error('Invalid fixed-step clock.');
-  if (!object(w.settings) || !number(w.settings.seaLevel, .15, .82) || !number(w.settings.fertility, .2, 2) || !number(w.settings.mutation, 0, .3) || !number(w.settings.predation, 0, 2)) throw new Error('Invalid environmental settings.');
+  if (!object(w.settings) || Object.keys(w.settings).some(key => !['seaLevel', 'fertility', 'mutation', 'predation'].includes(key)) || !number(w.settings.seaLevel, .15, .82) || !number(w.settings.fertility, .2, 2) || !number(w.settings.mutation, 0, .3) || !number(w.settings.predation, 0, 2)) throw new Error('Invalid environmental settings.');
   const ids = new Set<number>();
   if (!all(w.organisms, MAX_POPULATION, o => {
     if (!object(o) || !integer(o.id, 1) || ids.has(Number(o.id)) || !integer(o.lineage, 1) || !(o.parentId === null || integer(o.parentId, 1)) || !string(o.name, 100) || !genes(o.genes)) return false;

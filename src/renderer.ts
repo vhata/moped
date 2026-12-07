@@ -1,4 +1,4 @@
-import { terrainAt, type World, type Organism, type Terrain } from './sim';
+import { terrainAt, sensingRange, isPredatorGenes, type World, type Organism, type Terrain } from './sim';
 
 const TAU = Math.PI * 2;
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
@@ -31,7 +31,7 @@ export function drawOrganism(ctx: CanvasRenderingContext2D, o: Organism, time: n
   const moving = o.behavior !== 'resting' && o.behavior !== 'hiding';
   const phase = time * (moving ? 9 + g.speed * 11 : 2) + o.id * 2.3;
   const hue = g.hue * 360;
-  const predator = g.diet >= .58;
+  const predator = isPredatorGenes(g);
   const saturation = 40 - g.camouflage * 13;
   const body = `hsl(${hue},${saturation}%,${55 - g.camouflage * 11}%)`;
   const dark = `hsl(${hue},${saturation + 7}%,25%)`;
@@ -142,9 +142,10 @@ export class WorldRenderer {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.max(1, Math.round(this.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(this.height * this.dpr));
-    this.fit = Math.max(this.width / world.width, this.height / world.height);
+    this.fit = Math.min(this.width / world.width, this.height / world.height);
   }
   home(world: World) { this.camera = { x: world.width / 2, y: world.height / 2, zoom: 1 }; }
+  fill(world: World) { this.home(world); this.camera.zoom = Math.max(this.width / world.width, this.height / world.height) / this.fit; }
   get scale() { return this.fit * this.camera.zoom; }
   zoomBy(factor: number, x = this.width / 2, y = this.height / 2) {
     const before = this.screenToWorld(x, y);
@@ -294,7 +295,7 @@ export class WorldRenderer {
       }
     } else this.trail.clear();
     if (options.senses && selected) {
-      ctx.beginPath(); ctx.arc(selected.x, selected.y, 72 + selected.genes.sense * 145, 0, TAU); ctx.fillStyle = '#d2e9a50a'; ctx.fill();
+      ctx.beginPath(); ctx.arc(selected.x, selected.y, sensingRange(selected.genes), 0, TAU); ctx.fillStyle = '#d2e9a50a'; ctx.fill();
       ctx.setLineDash([3, 6]); ctx.strokeStyle = '#d2e9a54a'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
     }
     for (const mode of ['ground', 'air']) for (const o of world.organisms) {

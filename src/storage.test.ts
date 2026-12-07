@@ -28,6 +28,11 @@ describe('browser snapshots', () => {
     ];
     for (const corrupt of cases) { const s = encoded(); corrupt(s); expect(() => decodeSnapshot(JSON.stringify(s))).toThrow(); }
   });
+  it('rejects unknown settings before replacing a running world', () => {
+    const malformed = encoded();
+    Object.assign(malformed.world.settings, { corruption: 1 });
+    expect(() => decodeSnapshot(JSON.stringify(malformed))).toThrow('Invalid environmental settings');
+  });
   it('lets storage failures reach the UI without pretending to save', () => {
     expect(() => saveSnapshot(saved(), { setItem: () => { throw new Error('Quota exceeded'); } })).toThrow('Quota exceeded');
   });
