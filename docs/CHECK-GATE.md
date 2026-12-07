@@ -1,75 +1,22 @@
-# Check gate — Python
+# Check gate
 
-Hypothetical example for a Python project. Adapt the commands to its own tools.
+Use Node 22.12 or later (development uses Node 26), and `npm ci` to install the
+locked development dependencies inside this repository.
 
-## Add `Makefile`
+- `npm run check`: strict TypeScript, deterministic simulation tests, production build.
+- `npm run test:browser`: Playwright interaction checks against a local Vite server.
+- `npm run check:all`: both; required before handing application changes back.
 
-```make
-.PHONY: check fix
+Every implementation commit must pass its applicable checks. Pure simulation
+changes run TypeScript and their tests; integrated application changes run `check`.
+Browser-facing changes also need the browser checks before readiness. Setup changes
+before the application exists are checked for valid configuration, references,
+license preservation, and removal of editorial placeholders; no dummy tests.
 
-check:
-	ruff format --check .
-	ruff check .
-	mypy .
-	pytest -q
+The first real test suite must demonstrate that a failing assertion fails the gate.
+Use `npx playwright install chromium` if the browser is not already installed.
+Screenshots and local browser artifacts belong in ignored `evidence/` or
+`test-results/`; record the commands and conclusions in tracked documentation.
 
-fix:
-	ruff format .
-	ruff check --fix .
-```
-
-    pip install ruff mypy pytest      # or: uv add --dev ruff mypy pytest
-
-Make stops on the first failing line, so the ordering gives you cheap failures
-first. Tabs, not spaces, in the recipe lines.
-
-## Without make
-
-`scripts/check.sh`, marked executable:
-
-```sh
-#!/usr/bin/env bash
-set -euo pipefail
-ruff format --check .
-ruff check .
-mypy .
-pytest -q
-```
-
-`set -e` is what makes it a gate. Without it the script exits 0 even when mypy
-fails, and the agent will believe it.
-
-## With uv
-
-Prefix each line with `uv run` so the gate uses the locked environment rather than
-whatever happens to be active:
-
-```make
-check:
-	uv run ruff format --check .
-	uv run ruff check .
-	uv run mypy .
-	uv run pytest -q
-```
-
-## mypy on an existing codebase
-
-Turning mypy on at full strictness over a repo that has never had it produces
-hundreds of errors and the agent will reasonably conclude the gate is broken. Start
-permissive in `pyproject.toml` and tighten later:
-
-```toml
-[tool.mypy]
-files = ["src"]
-ignore_missing_imports = true
-```
-
-A gate that is green today and gets stricter over time works. A gate that is red on
-arrival teaches the agent to ignore it.
-
-## Verify it
-
-    make check            # should pass
-    echo "x: int = 'no'" >> src/yourmodule.py
-    make check            # should now exit non-zero
-    git checkout src/yourmodule.py
+A green gate proves mechanical behavior, not that watching the ecosystem is fun.
+Human observation follows [the feedback protocol](FEEDBACK-LOG.md).

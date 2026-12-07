@@ -1,1 +1,8 @@
 /.scaffold/
+/node_modules/
+/dist/
+/test-results/
+/playwright-report/
+/evidence/*.png
+/evidence/*.json
+.DS_Store

@@ -1,34 +1,41 @@
 # Decisions
 
-What was decided, what was deliberately left out, and what is still open.
-
-**If you are an agent working here:** read **Deferred** before building something
-that was not explicitly asked for, and **Open** before asking a question — it may
-already be settled, or it may be one of the few that is genuinely yours to raise.
-
-If the user delegates a choice or has no preference, make a reasonable reversible
-decision and record it in Settled. Open is for a missing decision you cannot make
-from the brief and available evidence, not every choice the brief leaves to you.
-
 ## Settled
 
-### <The decision, as a statement rather than a topic>
+### A local browser is the first interface
 
-`<date>` <What was chosen, and what it was chosen over. The reason, in a sentence or
-two — the reason is the part that stops it being re-litigated. If it has since been
-revisited, add a dated note here rather than rewriting history.>
+2026-12-07: TypeScript, Vite and Canvas 2D make a responsive animated world directly
+accessible without accounts or native installation. All simulation runs locally.
+Revisit for larger populations or a need for true three-dimensional biomechanics.
+
+### Selection acts on inherited traits with costs
+
+2026-12-07: A deterministic individual-based ecology uses real heredity, mutation,
+energy budgets, mortality, and reproduction. Locomotion, sensing, coloration and
+behavior vary genetically. Habitats and predation change reproductive success;
+there is no scripted evolution ladder or score that awards adaptations. This is
+an artificial-life model, not a scientific reconstruction of biological evolution.
+
+### Illustrate phenotype directly
+
+2026-12-07: Procedural vector-like creatures and terrain expose morphological
+variation through body size, legs, fins, wings and color. Rendering is separate from
+the pure simulation. Locomotion is an energetic ecological model, not evolved joints
+or a full aerodynamics solver. Revisit articulated physics after this sandbox is fun.
+
+### Start immediately and let the player intervene
+
+2026-12-07: Provide seeded habitat presets, organism inspection, time controls,
+environment controls and in-world interventions. A running example provides a first
+success before asking the player to design an experiment.
 
 ## Deferred
 
-Deliberately not being built. Not a backlog: these have been considered and set
-aside. Moving one out of this list is a decision in itself.
-
-- **<Thing not being built>** — <why not, and what would have to change for it to
-  come back. "Revisit when X" is more useful than "maybe later".>
+- Multiplayer, accounts, cloud hosting and payments: unnecessary for the local sandbox.
+- A full Spore-like progression game: first establish an engaging living ecosystem.
+- Evolved articulated skeletons and neural locomotor control: much larger physics and
+  evaluation problem; the current genome controls morphology and behavioral tendencies.
 
 ## Open
 
-Genuinely unsettled, and not an agent's call.
-
-- **<The question>** — <what it blocks, and who decides. If it blocks a specific
-  piece of work, name that entry's id in `TODO.md` so the two agree.>
+None. Product and implementation choices for this first sandbox are delegated.

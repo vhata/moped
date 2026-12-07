@@ -5,10 +5,12 @@ requirements. Complete the scaffold from the user's product brief and the
 repository, then continue the requested work. This is the repository's local
 workflow; coordinating work or review does not require another workflow package.
 
-## This project: `<name>`
+## This project: Moped
 
-<One paragraph: what this is, who uses it, what it talks to. Enough that someone who
-has never opened the repo knows what they are looking at.>
+Moped is a local browser evolution sandbox. Players observe inherited variation,
+natural selection, predation and movement through an illustrated world, inspect
+organisms, and change environmental pressures. It uses TypeScript and Canvas 2D;
+there are no accounts or external application services.
 
 Read these first:
 
@@ -41,16 +43,14 @@ Read these first:
   merging into an existing main
   branch, spending money and destructive operations need explicit authorization
   unless already granted. User instructions override these defaults.
-- **The gate is `<command>`.** It must pass before <push / commit / handing back>.
-  <Fill this from the installed recipe or existing checks during startup. The
-  startup guide explains validation for setup changes before application tests exist.>
+- **The gate is `npm run check:all`.** It must pass before handing application work
+  back. Each commit passes applicable checks described in `docs/CHECK-GATE.md`;
+  setup checks apply before application tests exist.
 - **Evidence before claims.** Run the check and read its output before saying
-  something works. Say plainly what was not verified, especially <the part of this
-  project a machine cannot judge — how it looks, how it sounds, whether the wording
-  is right. If everything here is machine-checkable, say that instead.>
-- **Tests with behaviour changes; test-first for bug fixes.** <Or your own rule. If
-  you do not want tests, say so explicitly — an agent that has not been told will
-  write them, or feel bad about not writing them, and either way it will ask.>
+  something works. Tests establish mechanics, not biological realism or whether
+  watching the creatures is delightful. Report browser and visual evidence separately.
+- **Tests with behaviour changes; test-first for bug fixes.** Test meaningful
+  simulation invariants and browser interactions, not implementation details.
 - **Commit before moving on.** For work spanning several independently checkable
   changes, briefly identify intended commit boundaries before implementation.
   Include related tests and documentation in each change; keep unrelated changes
@@ -62,8 +62,10 @@ Read these first:
   committing.
 - **Commits:** use the project's configured author identity and existing message
   conventions. Do not invent an author or add agent attribution.
-- <Anything you have already had to say twice. That is the real test of whether a
-  line belongs here.>
+- **Independent review:** pair every author, including the coordinator, with a
+  separate reviewer. Review actual changes and checks, fix actionable findings,
+  and obtain verification before readiness. Concurrent writers use isolated worktrees.
+- **Python:** standalone helpers use `/Users/jonathan.hitchcock/.venv/3.12/bin/python`.
 
 ### Keeping this current
 
@@ -71,10 +73,3 @@ When you learn something that cost you more than a few minutes to work out — a
 workaround, a platform quirk, an assumption that turned out wrong — write it into
 this file before you finish, under the heading it belongs to. The next session
 starts where you stopped, not where you started.
-
-### What we know about <the awkward part of this project>
-
-<Delete this heading if there is nothing yet. Otherwise it is where the accrued
-knowledge lands: the upstream API that 403s for three seconds after a key is minted,
-the test that is flaky on CI only, the build step that needs a flag nobody
-remembers. One bullet each, with the fix.>
