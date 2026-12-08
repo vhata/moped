@@ -1,5 +1,19 @@
 # Moped
 
+## Where this came from
+
+I created an empty git repository, and then ran `./assemble.sh --target ${MOPED_REPO} --parts all` from a checkout of [teleos](https://github.com/vhata/teleos).
+
+Then, in a Codex session in that repository, I pasted the prompt:
+
+```
+I want to watch organisms evolve things like walking, swimming, flying, hiding, camouflage, whatever it takes to survive in their environment, and I want to see them interact with each other. I want it to be proper evolution genetic stuff.  I want real graphics where you can actually see stuff instead of just lame ascii representations of things. I want it to be fun and interactive so I can set some starting goals and watch things happen.  But interactions are welcome too.  Maybe this could end up part of some game, like Spore was supposed to be.  Please make me happy with seeing evolution stuff.  I am going to bed now - I would like you to persist until there is something amazing to show me.  Don't forget to do proper git commit etiquette.  Love you bye.
+```
+
+This is the result.
+
+## Agent's README contents
+
 **A little world, becoming.**
 
 Moped is an interactive evolution sandbox. Watch little organisms forage, hunt,
